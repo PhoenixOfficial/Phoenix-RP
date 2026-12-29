@@ -246,6 +246,8 @@
       border-radius: 16px;
       width: 100%;
       max-width: 520px;
+      max-height: 92vh;
+      overflow-y: auto;
       padding: 22px;
       box-shadow: 0 0 36px rgba(255, 85, 0, 0.25);
     }
@@ -273,7 +275,7 @@
     .search-row {
       display: flex;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .search-row input {
@@ -294,6 +296,45 @@
       color: #fff;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .players-list {
+      max-height: 180px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+      padding-right: 4px;
+    }
+
+    .player-item {
+      background: #1c202a;
+      border: 1px solid #2a303f;
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .player-item:hover,
+    .player-item.active {
+      border-color: #ff5500;
+      background: #232836;
+    }
+
+    .player-item-nick {
+      font-weight: 700;
+      color: #fff;
+      font-size: 0.9rem;
+    }
+
+    .player-item-meta {
+      font-size: 0.78rem;
+      color: #9ca3af;
     }
 
     .admin-grid {
@@ -423,9 +464,11 @@
       </div>
 
       <div class="search-row">
-        <input id="adminSearchNick" type="text" placeholder="Введи нік гравця (напр. PhoenixOfficial)" />
+        <input id="adminSearchNick" type="text" placeholder="Пошук гравця за ніком..." />
         <button id="adminFindBtn">Знайти</button>
       </div>
+
+      <div id="adminPlayersList" class="players-list"></div>
 
       <div id="adminEditBox" style="display: none;">
         <div class="admin-grid">
@@ -446,7 +489,7 @@
   </div>
 
   <script>
-    // Встав свій публічний anon ключ із Supabase (Settings -> API -> anon public)
+    // Встав свій Publishable key (sb_publishable_...) із Supabase -> Settings -> API Keys
     const SUPABASE_URL = 'https://cxnriewfkzjtrvponfng.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_22dIO0x0aT6xZvZdrig6nA_XaHP2nCD';
 
@@ -455,6 +498,7 @@
     let isRegisterMode = false;
     let currentUser = null;
     let selectedUserId = null;
+    let allPlayers = [];
 
     const authView = document.getElementById('authView');
     const dashboardView = document.getElementById('dashboardView');
@@ -466,6 +510,7 @@
     const openAdminBtn = document.getElementById('openAdminBtn');
     const adminModal = document.getElementById('adminModal');
     const adminStatus = document.getElementById('adminStatus');
+    const adminPlayersList = document.getElementById('adminPlayersList');
 
     const formatMoney = (n) => '$' + Number(n || 0).toLocaleString('uk-UA');
     const formatDonate = (n) => Number(n || 0).toLocaleString('uk-UA') + ' FC';
@@ -561,35 +606,8 @@
       openAdminBtn.style.display = profile.is_admin ? 'block' : 'none';
     }
 
-    // Логіка Адмін-панелі
-    openAdminBtn.onclick = () => {
-      adminModal.style.display = 'flex';
-      adminStatus.textContent = '';
-    };
-
-    document.getElementById('closeAdminBtn').onclick = () => {
-      adminModal.style.display = 'none';
-    };
-
-    document.getElementById('adminFindBtn').onclick = async () => {
-      const nick = document.getElementById('adminSearchNick').value.trim();
-      if (!nick) return;
-      adminStatus.className = 'status-msg';
-      adminStatus.textContent = 'Пошук...';
-
-      const { data, error } = await supabaseClient
-        .from('profiles')
-        .select('*')
-        .eq('username', nick)
-        .maybeSingle();
-
-      if (error || !data) {
-        adminStatus.className = 'status-msg error';
-        adminStatus.textContent = 'Гравця не знайдено.';
-        document.getElementById('adminEditBox').style.display = 'none';
-        return;
-      }
-
+    // Логіка Адмін-панелі зі списком усіх гравців
+    function selectPlayerForEdit(data) {
       selectedUserId = data.id;
       document.getElementById('admLevel').value = data.level ?? 1;
       document.getElementById('admBalance').value = data.balance ?? 0;
@@ -599,7 +617,83 @@
       document.getElementById('admJob').value = data.job ?? 'Безробітний';
       document.getElementById('adminEditBox').style.display = 'block';
       adminStatus.className = 'status-msg ok';
-      adminStatus.textContent = `Знайдено: ${data.username}`;
+      adminStatus.textContent = `Обрано: ${data.username || 'Без ніку'}`;
+
+      document.querySelectorAll('.player-item').forEach((el) => {
+        el.classList.toggle('active', el.dataset.id === data.id);
+      });
+    }
+
+    function renderPlayersList(filterText = '') {
+      const q = filterText.trim().toLowerCase();
+      const filtered = q
+        ? allPlayers.filter((p) => (p.username || '').toLowerCase().includes(q))
+        : allPlayers;
+
+      if (filtered.length === 0) {
+        adminPlayersList.innerHTML = '<div style="font-size:0.85rem;color:#9ca3af;text-align:center;padding:10px;">Гравців не знайдено.</div>';
+        return;
+      }
+
+      adminPlayersList.innerHTML = filtered
+        .map((p) => `
+          <div class="player-item ${p.id === selectedUserId ? 'active' : ''}" data-id="${p.id}">
+            <div>
+              <div class="player-item-nick">${p.username || 'Без ніку'}</div>
+              <div class="player-item-meta">${p.faction || 'Немає'} · Рівень ${p.level ?? 1}</div>
+            </div>
+            <div style="font-size:0.78rem;color:#22c55e;font-weight:600;">${formatMoney(p.balance)}</div>
+          </div>
+        `)
+        .join('');
+
+      adminPlayersList.querySelectorAll('.player-item').forEach((el) => {
+        el.onclick = () => {
+          const player = allPlayers.find((p) => p.id === el.dataset.id);
+          if (player) selectPlayerForEdit(player);
+        };
+      });
+    }
+
+    async function loadAllPlayers() {
+      adminStatus.className = 'status-msg';
+      adminStatus.textContent = 'Завантаження списку...';
+
+      const { data, error } = await supabaseClient
+        .from('profiles')
+        .select('*')
+        .order('level', { ascending: false });
+
+      if (error) {
+        adminStatus.className = 'status-msg error';
+        adminStatus.textContent = 'Помилка завантаження: ' + error.message;
+        return;
+      }
+
+      allPlayers = data || [];
+      renderPlayersList(document.getElementById('adminSearchNick').value);
+      adminStatus.className = 'status-msg';
+      adminStatus.textContent = `Усього гравців: ${allPlayers.length}`;
+    }
+
+    openAdminBtn.onclick = async () => {
+      adminModal.style.display = 'flex';
+      await loadAllPlayers();
+    };
+
+    document.getElementById('closeAdminBtn').onclick = () => {
+      adminModal.style.display = 'none';
+    };
+
+    document.getElementById('adminSearchNick').oninput = (e) => {
+      renderPlayersList(e.target.value);
+    };
+
+    document.getElementById('adminFindBtn').onclick = () => {
+      const nick = document.getElementById('adminSearchNick').value.trim().toLowerCase();
+      renderPlayersList(nick);
+      const exact = allPlayers.find((p) => (p.username || '').toLowerCase() === nick);
+      if (exact) selectPlayerForEdit(exact);
     };
 
     document.getElementById('adminSaveBtn').onclick = async () => {
@@ -607,22 +701,30 @@
       adminStatus.className = 'status-msg';
       adminStatus.textContent = 'Збереження...';
 
+      const updatedFields = {
+        level: Number(document.getElementById('admLevel').value),
+        balance: Number(document.getElementById('admBalance').value),
+        bank: Number(document.getElementById('admBank').value),
+        donate: Number(document.getElementById('admDonate').value),
+        faction: document.getElementById('admFaction').value.trim(),
+        job: document.getElementById('admJob').value.trim()
+      };
+
       const { error } = await supabaseClient
         .from('profiles')
-        .update({
-          level: Number(document.getElementById('admLevel').value),
-          balance: Number(document.getElementById('admBalance').value),
-          bank: Number(document.getElementById('admBank').value),
-          donate: Number(document.getElementById('admDonate').value),
-          faction: document.getElementById('admFaction').value.trim(),
-          job: document.getElementById('admJob').value.trim()
-        })
+        .update(updatedFields)
         .eq('id', selectedUserId);
 
       if (error) {
         adminStatus.className = 'status-msg error';
         adminStatus.textContent = 'Помилка: ' + error.message;
       } else {
+        const idx = allPlayers.findIndex((p) => p.id === selectedUserId);
+        if (idx !== -1) {
+          allPlayers[idx] = { ...allPlayers[idx], ...updatedFields };
+        }
+        renderPlayersList(document.getElementById('adminSearchNick').value);
+
         adminStatus.className = 'status-msg ok';
         adminStatus.textContent = '✅ Зміни успішно збережено!';
         if (currentUser && selectedUserId === currentUser.id) {
