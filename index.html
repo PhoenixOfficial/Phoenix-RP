@@ -3,9 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Phoenix RP — Особистий кабінет</title>
+  <title>Phoenix RP | Український RP-сервер</title>
+  <meta name="description" content="Phoenix RP — твій новий український RolePlay сервер у GTA: San Andreas (open.mp). Особистий кабінет, фракції, автопарк та стартовий бонус 50 000$!" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
+    :root {
+      --bg: #0b0d12;
+      --bg-alt: #0f1219;
+      --card: #14171f;
+      --card-inner: #1c202a;
+      --border: #2a303f;
+      --accent: #ff5500;
+      --accent-hover: #e04800;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --green: #22c55e;
+      --gold: #fbbf24;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -13,14 +28,269 @@
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       min-height: 100vh;
-      background: #0b0d12;
-      color: #f3f4f6;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .accent {
+      color: var(--accent);
+    }
+
+    .wrap {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Шапка */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(11, 13, 18, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      height: 70px;
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 22px;
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover {
+      color: #fff;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #ff4500, #ff8c00);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      border: none;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .nav-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    /* Головний екран (Hero) */
+    .hero {
+      padding: 85px 0 65px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 0%, rgba(255, 85, 0, 0.18), transparent 60%);
+    }
+
+    .badge-online {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+    }
+
+    .hero h1 {
+      font-size: clamp(34px, 6vw, 60px);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 18px;
+    }
+
+    .hero p {
+      max-width: 650px;
+      margin: 0 auto 30px;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn-inline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      border: none;
+      transition: 0.2s;
+    }
+
+    .btn-inline.fire {
+      background: linear-gradient(90deg, #ff4500, #ff8c00);
+      color: #fff;
+    }
+
+    .btn-inline.outline {
+      background: transparent;
+      color: #fff;
+      border: 1px solid var(--border);
+    }
+
+    .btn-inline.outline:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Секції */
+    section.site-sec {
+      padding: 70px 0;
+    }
+
+    .sec-alt {
+      background: var(--bg-alt);
+    }
+
+    .sec-title {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .sec-title h2 {
+      font-size: clamp(26px, 4vw, 36px);
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .sec-title p {
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      transition: 0.2s;
+    }
+
+    .card:hover {
+      border-color: var(--accent);
+      transform: translateY(-3px);
+    }
+
+    .card-icon {
+      font-size: 28px;
+      margin-bottom: 12px;
+    }
+
+    .card h3 {
+      font-size: 19px;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 14.5px;
+    }
+
+    .faction-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(255, 85, 0, 0.15);
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .donate-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-top: 3px solid var(--accent);
+    }
+
+    .price {
+      font-size: 26px;
+      font-weight: 900;
+      margin: 12px 0;
+      color: var(--accent);
+    }
+
+    .donate-list {
+      list-style: none;
+      margin-bottom: 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .donate-list li {
+      margin-bottom: 6px;
+    }
+
+    .step-num {
+      font-size: 34px;
+      font-weight: 900;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    /* Твій Особистий кабінет */
+    .cabinet-wrap {
+      display: flex;
+      justify-content: center;
     }
 
     .container {
@@ -228,6 +498,39 @@
       color: #4ade80;
     }
 
+    /* Соцмережі та футер */
+    .social-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .social-btn {
+      padding: 13px 26px;
+      border-radius: 10px;
+      font-weight: 700;
+      color: #fff;
+      transition: 0.2s;
+    }
+
+    .social-btn:hover {
+      transform: translateY(-2px);
+      opacity: 0.9;
+    }
+
+    .tg { background: #229ED9; }
+    .yt { background: #FF0000; }
+    .ds { background: #5865F2; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
     /* Модальне вікно адмін-панелі */
     .modal-overlay {
       display: none;
@@ -360,6 +663,9 @@
     }
 
     @media (max-width: 780px) {
+      .nav-links {
+        display: none;
+      }
       .container {
         grid-template-columns: 1fr;
       }
@@ -374,86 +680,287 @@
 </head>
 <body>
 
-  <div class="container">
-    <div class="art-side">
-      <img src="dragon.jpg" alt="Phoenix RP" />
+  <!-- Навігація -->
+  <header>
+    <div class="wrap nav">
+      <div class="logo">PHOENIX <span class="accent">RP</span></div>
+      <nav class="nav-links">
+        <a href="#features">Про сервер</a>
+        <a href="#factions">Фракції</a>
+        <a href="#donate">Донат</a>
+        <a href="#start">Як грати</a>
+        <a href="#cabinet">Кабінет</a>
+      </nav>
+      <a href="#cabinet" class="nav-btn">Особистий кабінет</a>
     </div>
+  </header>
 
-    <div class="panel-side">
-      <h1 class="brand-title">Phoenix RP</h1>
-      <p class="brand-sub" id="subTitle">Особистий кабінет гравця</p>
-
-      <!-- Екран Входу / Реєстрації -->
-      <div id="authView" style="display: none;">
-        <div class="input-group" id="nickGroup" style="display: none;">
-          <label for="authNick">Нікнейм у грі</label>
-          <input id="authNick" type="text" placeholder="Наприклад: PhoenixOfficial" />
-        </div>
-
-        <div class="input-group">
-          <label for="authEmail">Електронна пошта</label>
-          <input id="authEmail" type="email" placeholder="name@gmail.com" />
-        </div>
-
-        <div class="input-group">
-          <label for="authPassword">Пароль</label>
-          <input id="authPassword" type="password" placeholder="Мінімум 6 символів" />
-        </div>
-
-        <button id="authSubmitBtn" class="btn btn-fire">Увійти</button>
-
-        <div class="auth-switch">
-          <span id="switchText">Немає акаунта?</span>
-          <a id="switchModeBtn">Зареєструватися</a>
-        </div>
-
-        <div class="status-msg" id="authStatus"></div>
+  <!-- Головний екран -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="badge-online">
+        <span class="dot"></span>
+        <span>Сервер онлайн • <b>127.0.0.1:7777</b></span>
       </div>
-
-      <!-- Екран Особистого кабінету -->
-      <div id="dashboardView" style="display: none;">
-        <div class="user-card">
-          <div class="user-nick" id="dashNick">...</div>
-          <div class="user-email" id="dashEmail">...</div>
-        </div>
-
-        <div class="stats-grid">
-          <div class="stat-box">
-            <div class="stat-label">Рівень</div>
-            <div class="stat-value" id="statLevel">1</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Готівка</div>
-            <div class="stat-value money" id="statBalance">$0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Банк</div>
-            <div class="stat-value" id="statBank">$0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Донат</div>
-            <div class="stat-value donate" id="statDonate">0 FC</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Фракція</div>
-            <div class="stat-value" id="statFaction">Немає</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Робота</div>
-            <div class="stat-value" id="statJob">Безробітний</div>
-          </div>
-        </div>
-
-        <button id="openAdminBtn" class="btn btn-fire" style="display: none;">
-          👑 Адмін-панель
-        </button>
-
-        <button class="btn btn-disabled" disabled>Завантажити лаунчер (скоро)</button>
-        <a class="btn btn-telegram" href="https://t.me/Phoenix_RP1" target="_blank" rel="noopener">Наш Telegram</a>
-        <button id="logoutBtn" class="btn btn-dark">Вийти з акаунта</button>
+      <h1>ТВІЙ НОВИЙ<br><span class="accent">УКРАЇНСЬКИЙ</span> RP-ПРОЄКТ</h1>
+      <p>Атмосфера справжнього RolePlay на платформі open.mp: унікальні фракції, власний автопарк, продумана економіка та стартовий бонус <b>50 000$</b> кожному новачку.</p>
+      <div class="hero-actions">
+        <a href="#start" class="btn-inline fire">🔥 Почати грати зараз</a>
+        <button class="btn-inline outline" onclick="copyIP()">📋 Скопіювати IP</button>
       </div>
     </div>
-  </div>
+  </section>
+
+  <!-- Фішки сервера -->
+  <section class="site-sec" id="features">
+    <div class="wrap">
+      <div class="sec-title">
+        <h2>ЧОМУ САМЕ <span class="accent">PHOENIX RP</span>?</h2>
+        <p>Все, що ти любиш у сучасних RP-проєктах — в одному місці</p>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <div class="card-icon">🇺🇦</div>
+          <h3>Українська атмосфера</h3>
+          <p>Повністю українська локалізація, знайомі фракції, івенти та дружня спільнота.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🚗</div>
+          <h3>Автопарк і тюнінг</h3>
+          <p>Десятки авто, покращення двигуна, номерні знаки та автосалони різних класів.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">💰</div>
+          <h3>Збалансована економіка</h3>
+          <p>Робота, бізнеси, нерухомість, власний заробіток без зайвої «інфляції».</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">⚡</div>
+          <h3>Високий FPS</h3>
+          <p>Оптимізований клієнт open.mp — стабільно працює навіть на слабких ПК і ноутбуках.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Фракції -->
+  <section class="site-sec sec-alt" id="factions">
+    <div class="wrap">
+      <div class="sec-title">
+        <h2>ФРАКЦІЇ <span class="accent">СЕРВЕРА</span></h2>
+        <p>Обирай свій шлях: закон, медицина, армія чи кримінальний світ</p>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <span class="faction-tag">ДЕРЖ. СТРУКТУРА</span>
+          <h3>НПУ — Поліція</h3>
+          <p>Патрулювання вулиць, затримання злочинців, перевірка документів і порядок у місті.</p>
+        </div>
+        <div class="card">
+          <span class="faction-tag">ДЕРЖ. СТРУКТУРА</span>
+          <h3>ЗСУ — Армія</h3>
+          <p>Охорона стратегічних об'єктів, військова підготовка та постачання спорядження.</p>
+        </div>
+        <div class="card">
+          <span class="faction-tag">ДЕРЖ. СТРУКТУРА</span>
+          <h3>МОЗ та ДСНС</h3>
+          <p>Лікування громадян, виїзди на виклики, рятувальні операції та гасіння пожеж.</p>
+        </div>
+        <div class="card">
+          <span class="faction-tag">КРИМІНАЛ</span>
+          <h3>Клани та Мафії</h3>
+          <p>Контроль територій, підпільні угоди, перестрілки та боротьба за вплив.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Донат -->
+  <section class="site-sec" id="donate">
+    <div class="wrap">
+      <div class="sec-title">
+        <h2>ПІДТРИМАТИ <span class="accent">ПРОЄКТ</span></h2>
+        <p>Обирай набір та отримуй бонуси на старті розвитку</p>
+      </div>
+      <div class="grid">
+        <div class="card donate-card">
+          <div>
+            <h3>Стартовий пакет</h3>
+            <div class="price">99 ₴</div>
+            <ul class="donate-list">
+              <li>✅ +150 000$ ігрової валюти</li>
+              <li>✅ VIP Bronze на 14 днів</li>
+              <li>✅ Бонусний скін новачка</li>
+            </ul>
+          </div>
+          <a href="https://t.me/Phoenix_RP1" target="_blank" rel="noopener" class="btn-inline fire">Придбати</a>
+        </div>
+
+        <div class="card donate-card">
+          <div>
+            <h3>Phoenix VIP</h3>
+            <div class="price">249 ₴</div>
+            <ul class="donate-list">
+              <li>✅ +500 000$ ігрової валюти</li>
+              <li>✅ VIP Gold на 30 днів</li>
+              <li>✅ Унікальний номер на авто</li>
+              <li>✅ X2 зарплата на роботах</li>
+            </ul>
+          </div>
+          <a href="https://t.me/Phoenix_RP1" target="_blank" rel="noopener" class="btn-inline fire">Придбати</a>
+        </div>
+
+        <div class="card donate-card">
+          <div>
+            <h3>Власний донат</h3>
+            <div class="price">Будь-яка сума</div>
+            <ul class="donate-list">
+              <li>✅ Підтримка розвитку сервера</li>
+              <li>✅ Роль «Спонсор» у Discord</li>
+              <li>✅ Ранній доступ до оновлень</li>
+            </ul>
+          </div>
+          <a href="https://t.me/Phoenix_RP1" target="_blank" rel="noopener" class="btn-inline outline">Написати власнику</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Як почати грати -->
+  <section class="site-sec sec-alt" id="start">
+    <div class="wrap">
+      <div class="sec-title">
+        <h2>ЯК ПОЧАТИ <span class="accent">ГРАТИ</span>?</h2>
+        <p>Лише 3 прості кроки — і ти вже на сервері</p>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <div class="step-num">01</div>
+          <h3>Встанови гру</h3>
+          <p style="margin-bottom: 16px;">Завантаж чисту GTA: San Andreas (або Lite-збірку) та офіційний лаунчер open.mp.</p>
+          <a href="https://open.mp" target="_blank" rel="noopener" class="btn-inline fire">Завантажити open.mp</a>
+        </div>
+        <div class="card">
+          <div class="step-num">02</div>
+          <h3>Вкажи нікнейм</h3>
+          <p>У лаунчері введи свій RP-нікнейм у форматі <b>Ім'я_Прізвище</b>, наприклад: <i>Yegor_Lysenko</i>.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">03</div>
+          <h3>Додай сервер і заходь</h3>
+          <p style="margin-bottom: 16px;">Натисни «Додати сервер», встав IP-адресу та забирай стартовий бонус <b>50 000$</b>.</p>
+          <button class="btn-inline outline" onclick="copyIP()">📋 Скопіювати IP</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Твій Особистий кабінет та Адмін-панель -->
+  <section class="site-sec" id="cabinet">
+    <div class="wrap cabinet-wrap">
+      <div class="container">
+        <div class="art-side">
+          <img src="dragon.jpg" alt="Phoenix RP" />
+        </div>
+
+        <div class="panel-side">
+          <h2 class="brand-title">Phoenix RP</h2>
+          <p class="brand-sub" id="subTitle">Особистий кабінет гравця</p>
+
+          <!-- Екран Входу / Реєстрації -->
+          <div id="authView" style="display: none;">
+            <div class="input-group" id="nickGroup" style="display: none;">
+              <label for="authNick">Нікнейм у грі</label>
+              <input id="authNick" type="text" placeholder="Наприклад: PhoenixOfficial" />
+            </div>
+
+            <div class="input-group">
+              <label for="authEmail">Електронна пошта</label>
+              <input id="authEmail" type="email" placeholder="name@gmail.com" />
+            </div>
+
+            <div class="input-group">
+              <label for="authPassword">Пароль</label>
+              <input id="authPassword" type="password" placeholder="Мінімум 6 символів" />
+            </div>
+
+            <button id="authSubmitBtn" class="btn btn-fire">Увійти</button>
+
+            <div class="auth-switch">
+              <span id="switchText">Немає акаунта?</span>
+              <a id="switchModeBtn">Зареєструватися</a>
+            </div>
+
+            <div class="status-msg" id="authStatus"></div>
+          </div>
+
+          <!-- Екран Особистого кабінету -->
+          <div id="dashboardView" style="display: none;">
+            <div class="user-card">
+              <div class="user-nick" id="dashNick">...</div>
+              <div class="user-email" id="dashEmail">...</div>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-box">
+                <div class="stat-label">Рівень</div>
+                <div class="stat-value" id="statLevel">1</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Готівка</div>
+                <div class="stat-value money" id="statBalance">$0</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Банк</div>
+                <div class="stat-value" id="statBank">$0</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Донат</div>
+                <div class="stat-value donate" id="statDonate">0 FC</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Фракція</div>
+                <div class="stat-value" id="statFaction">Немає</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Робота</div>
+                <div class="stat-value" id="statJob">Безробітний</div>
+              </div>
+            </div>
+
+            <button id="openAdminBtn" class="btn btn-fire" style="display: none;">
+              👑 Адмін-панель
+            </button>
+
+            <button class="btn btn-disabled" disabled>Завантажити лаунчер (скоро)</button>
+            <a class="btn btn-telegram" href="https://t.me/Phoenix_RP1" target="_blank" rel="noopener">Наш Telegram</a>
+            <button id="logoutBtn" class="btn btn-dark">Вийти з акаунта</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Соцмережі -->
+  <section class="site-sec sec-alt" id="socials">
+    <div class="wrap">
+      <div class="sec-title">
+        <h2>СЛІДКУЙ ЗА <span class="accent">НОВИНАМИ</span></h2>
+        <p>Оновлення, промокоди на гроші та розіграші в наших соцмережах</p>
+      </div>
+      <div class="social-row">
+        <a href="https://t.me/Phoenix_RP1" target="_blank" rel="noopener" class="social-btn tg">Telegram — Фенікс</a>
+        <a href="#" target="_blank" rel="noopener" class="social-btn yt">YouTube — Фенікс</a>
+        <a href="#" target="_blank" rel="noopener" class="social-btn ds">Discord-сервер</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <p>© 2026 <b>Phoenix RP | UA</b> • Офіційний сайт проєкту phoenixrpofficial12345.com</p>
+    </div>
+  </footer>
 
   <!-- Модальне вікно Адмін-панелі -->
   <div id="adminModal" class="modal-overlay">
@@ -489,6 +996,11 @@
   </div>
 
   <script>
+    function copyIP() {
+      navigator.clipboard.writeText("127.0.0.1:7777");
+      alert("IP сервера Phoenix RP скопійовано! Вставляй у лаунчер open.mp.");
+    }
+
     // Встав свій Publishable key (sb_publishable_...) із Supabase -> Settings -> API Keys
     const SUPABASE_URL = 'https://cxnriewfkzjtrvponfng.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_22dIO0x0aT6xZvZdrig6nA_XaHP2nCD';
